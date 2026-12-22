@@ -592,7 +592,10 @@ export const validatePartial = <T>(
   schema: z.ZodType<T>,
   data: unknown
 ): Partial<T> => {
-  const result = (schema as any).partial().safeParse(data)
+  const partialSchema = schema as unknown as {
+    partial: () => z.ZodType<Partial<T>>
+  }
+  const result = partialSchema.partial().safeParse(data)
   if (result.success) {
     return result.data
   }

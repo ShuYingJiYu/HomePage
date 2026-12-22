@@ -13,7 +13,7 @@ vi.mock('../../src/utils/config-manager', () => ({
 }));
 
 describe('useConfig Hook', () => {
-  let mockConfigManager: any;
+  let mockConfigManager: unknown;
 
   beforeEach(async () => {
     vi.clearAllMocks();

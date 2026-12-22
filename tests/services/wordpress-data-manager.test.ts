@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { WordPressDataManager, type WordPressDataResult, type FetchOptions } from '@/services/wordpress-data-manager'
+import { WordPressDataManager, type FetchOptions } from '@/services/wordpress-data-manager'
 import { WordPressFetcher, WordPressApiError } from '@/services/wordpress-fetcher'
 import type { BlogPost, BlogAuthor, BlogCategory, BlogTag, BlogStats } from '@/types/blog'
 

@@ -13,14 +13,14 @@ import { GitHubDataManager } from '@/services/github-data-manager.js';
 import { GitHubFetcher } from '@/services/github-fetcher.js';
 import { WordPressDataManager } from '@/services/wordpress-data-manager.js';
 import { WordPressFetcher } from '@/services/wordpress-fetcher.js';
-import { GitHubDataCache, WordPressDataCache, StatusDataCache } from '@/utils/cache-integration.js';
+import { GitHubDataCache, WordPressDataCache } from '@/utils/cache-integration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 interface DataFetchResult {
   success: boolean;
-  data?: any;
+  data?: unknown;
   error?: string;
   warnings?: string[];
   timestamp: string;

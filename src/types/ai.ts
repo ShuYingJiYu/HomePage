@@ -4,6 +4,7 @@ import {
   MultilingualArray,
   Language,
 } from './common'
+export type { MultilingualContent } from './common'
 import { Repository, DisplayProject } from './repository'
 
 // AI Analysis related types

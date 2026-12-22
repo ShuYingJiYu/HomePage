@@ -58,8 +58,8 @@ vi.mock('../../config/ai.config', () => ({
 }));
 
 describe('GeminiAnalyzer', () => {
-  let GeminiAnalyzer: any;
-  let analyzer: any;
+  let GeminiAnalyzer: unknown;
+  let analyzer: unknown;
 
   const mockRepository: Repository = {
     id: 'test-repo',
@@ -72,7 +72,7 @@ describe('GeminiAnalyzer', () => {
     readme: 'This is a comprehensive README with detailed documentation...',
     homepage: 'https://test-project.com',
     createdAt: new Date('2023-01-01'),
-    updatedAt: new Date('2024-01-01'),
+    lastUpdated: new Date('2024-01-01'),
     pushedAt: new Date('2024-01-01'),
     size: 1024,
     openIssues: 5,

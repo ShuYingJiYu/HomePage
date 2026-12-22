@@ -27,7 +27,7 @@ const __dirname = dirname(__filename);
 interface FetchWithCacheResult {
   success: boolean;
   cached: boolean;
-  data?: any;
+  data?: unknown;
   error?: string;
   duration: number;
   timestamp: string;

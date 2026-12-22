@@ -204,7 +204,7 @@ class AIAnalysisRunner {
   /**
    * Generate markdown summary
    */
-  private generateMarkdownSummary(reviewReport: any, analyses: RepositoryAnalysis[]): string {
+  private generateMarkdownSummary(reviewReport: unknown, analyses: RepositoryAnalysis[]): string {
     const { summary } = reviewReport;
     
     return `# AI Analysis Summary
@@ -293,7 +293,7 @@ ${this.generateRecommendations(reviewReport)}
   /**
    * Generate recommendations section
    */
-  private generateRecommendations(reviewReport: any): string {
+  private generateRecommendations(reviewReport: unknown): string {
     const actions = reviewReport.recommendedActions || [];
     
     if (actions.length === 0) {
@@ -301,7 +301,7 @@ ${this.generateRecommendations(reviewReport)}
     }
     
     return actions
-      .map((action: any) => `- **${action.type}**: ${action.reason} (Priority: ${action.priority})`)
+      .map((action: unknown) => `- **${action.type}**: ${action.reason} (Priority: ${action.priority})`)
       .join('\n');
   }
 

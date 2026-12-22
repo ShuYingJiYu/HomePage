@@ -3,7 +3,7 @@
  * Types for the data cache management system
  */
 
-export interface CacheEntry<T = any> {
+export interface CacheEntry<T = unknown> {
   data: T;
   metadata: CacheMetadata;
   checksum: string;
@@ -73,7 +73,7 @@ export interface CacheInvalidationRule {
 export interface DataMergeStrategy {
   type: 'replace' | 'merge' | 'append' | 'custom';
   conflictResolution: 'latest' | 'priority' | 'manual';
-  customMerger?: (existing: any, incoming: any) => any;
+  customMerger?: (existing: unknown, incoming: unknown) => unknown;
 }
 
 export interface CachePerformanceMetrics {

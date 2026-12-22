@@ -26,7 +26,7 @@ interface UseConfigReturn extends ConfigState {
   isFeatureEnabled: (feature: string) => boolean
   getApiConfig: (
     service: 'github' | 'gemini' | 'wordpress' | 'betterstack' | 'analytics'
-  ) => Promise<any>
+  ) => Promise<unknown>
   getHealthStatus: () => {
     isHealthy: boolean
     configValid: boolean
@@ -231,7 +231,7 @@ export function useFeature(feature: string): {
 export function useApiConfig(
   service: 'github' | 'gemini' | 'wordpress' | 'betterstack' | 'analytics'
 ) {
-  const [apiConfig, setApiConfig] = useState<any>(null)
+  const [apiConfig, setApiConfig] = useState<unknown>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
 

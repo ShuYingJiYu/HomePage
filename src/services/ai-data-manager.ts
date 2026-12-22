@@ -10,12 +10,19 @@ import type {
   ProcessedContent,
   ReviewRecord,
   ContentReviewSystem,
-  FallbackStrategy,
-  ManualContent
+  CategoryDistribution
 } from '@/types/ai';
 import type { Repository, DisplayProject } from '@/types/repository';
-import type { ProjectCategory } from '@/types/common';
+import { ProjectCategory } from '@/types/common';
 import { GeminiAnalyzer } from './gemini-analyzer';
+
+interface RecommendedAction {
+  type: 'review_manually' | 'modify';
+  projectId: string;
+  reason: string;
+  priority: 'high' | 'medium';
+  estimatedTime: number;
+}
 import { aiConfig } from '@/config/ai.config';
 
 export class AIDataManager implements ContentReviewSystem {
@@ -77,7 +84,7 @@ export class AIDataManager implements ContentReviewSystem {
    * Generate cache key for repository
    */
   private getCacheKey(repo: Repository): string {
-    return `${repo.id}_${repo.updatedAt?.getTime() || Date.now()}`;
+    return `${repo.id}_${repo.lastUpdated?.getTime() || Date.now()}`;
   }
 
   /**
@@ -90,12 +97,14 @@ export class AIDataManager implements ContentReviewSystem {
       case 'use-cache':
         return this.getCachedAnalysis(repo) || this.getDefaultAnalysis(repo);
       
-      case 'manual':
-        return this.getManualAnalysis(repo) || this.getDefaultAnalysis(repo);
-      
-      case 'skip':
+      case 'skip-feature':
         throw new Error(`Skipping analysis for ${repo.name} due to fallback strategy`);
       
+      case 'fail-build':
+        throw new Error(`Analysis failed for ${repo.name} and fallback strategy is fail-build`);
+      
+      case 'use-fallback':
+      case 'retry-backoff':
       default:
         return this.getDefaultAnalysis(repo);
     }
@@ -107,19 +116,10 @@ export class AIDataManager implements ContentReviewSystem {
   private getCachedAnalysis(repo: Repository): RepositoryAnalysis | null {
     // Look for any cached version of this repository
     for (const [key, analysis] of this.cache.entries()) {
-      if (key.startsWith(repo.id + '_')) {
+      if (key.startsWith(`${repo.id}_`)) {
         return analysis;
       }
     }
-    return null;
-  }
-
-  /**
-   * Get manual analysis from configuration
-   */
-  private getManualAnalysis(repo: Repository): RepositoryAnalysis | null {
-    // This would load from a manual content configuration file
-    // For now, return null to fall back to default
     return null;
   }
 
@@ -177,13 +177,11 @@ export class AIDataManager implements ContentReviewSystem {
     const language = repo.language?.toLowerCase() || '';
     const topics = repo.topics?.map(t => t.toLowerCase()) || [];
     
-    if (topics.some(t => ['web', 'react', 'vue', 'angular'].includes(t)) || 
-        ['javascript', 'typescript'].includes(language)) {
+    if (topics.some(t => ['web', 'react', 'vue', 'angular'].includes(t))) {
       return 'web-app' as ProjectCategory;
     }
     
-    if (topics.some(t => ['mobile', 'ios', 'android'].includes(t)) || 
-        ['swift', 'kotlin', 'dart'].includes(language)) {
+    if (topics.some(t => ['mobile', 'ios', 'android'].includes(t))) {
       return 'mobile-app' as ProjectCategory;
     }
     
@@ -191,8 +189,19 @@ export class AIDataManager implements ContentReviewSystem {
       return 'library' as ProjectCategory;
     }
     
-    if (topics.some(t => ['automation', 'script', 'cli'].includes(t)) || 
-        ['python', 'shell', 'bash'].includes(language)) {
+    if (topics.some(t => ['automation', 'script', 'cli'].includes(t))) {
+      return 'automation' as ProjectCategory;
+    }
+    
+    if (['javascript', 'typescript'].includes(language)) {
+      return 'web-app' as ProjectCategory;
+    }
+    
+    if (['swift', 'kotlin', 'dart'].includes(language)) {
+      return 'mobile-app' as ProjectCategory;
+    }
+    
+    if (['python', 'shell', 'bash'].includes(language)) {
       return 'automation' as ProjectCategory;
     }
     
@@ -295,15 +304,20 @@ export class AIDataManager implements ContentReviewSystem {
       description: analysis.description,
       category: analysis.category,
       techStack: analysis.techStack,
-      highlights: analysis.highlights.en,
+      highlights: analysis.highlights,
       githubUrl: `https://github.com/${analysis.repositoryId}`,
       images: [],
       stats: {
         stars: 0,
         forks: 0,
-        commits: 0
+        commits: 0,
+        contributors: 0,
+        issues: 0,
+        pullRequests: 0
       },
-      lastUpdated: analysis.generatedAt
+      lastUpdated: analysis.generatedAt,
+      featured: false,
+      aiGenerated: true
     };
   }
 
@@ -335,7 +349,7 @@ export class AIDataManager implements ContentReviewSystem {
   /**
    * Calculate quality metrics for all analyses
    */
-  private calculateQualityMetrics(analyses: RepositoryAnalysis[]): any {
+  private calculateQualityMetrics(analyses: RepositoryAnalysis[]) {
     const scores = analyses.map(a => a.score);
     const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
     
@@ -349,7 +363,14 @@ export class AIDataManager implements ContentReviewSystem {
     const categoryDistribution = analyses.reduce((dist, analysis) => {
       dist[analysis.category] = (dist[analysis.category] || 0) + 1;
       return dist;
-    }, {} as any);
+    }, {
+      [ProjectCategory.WEB_APPLICATION]: 0,
+      [ProjectCategory.MOBILE_APPLICATION]: 0,
+      [ProjectCategory.OPEN_SOURCE_TOOL]: 0,
+      [ProjectCategory.LIBRARY_FRAMEWORK]: 0,
+      [ProjectCategory.AUTOMATION_SCRIPT]: 0,
+      [ProjectCategory.OTHER]: 0
+    } as CategoryDistribution);
     
     return {
       averageScore,
@@ -367,8 +388,8 @@ export class AIDataManager implements ContentReviewSystem {
   /**
    * Generate recommended actions
    */
-  private generateRecommendedActions(analyses: RepositoryAnalysis[]): any[] {
-    const actions: any[] = [];
+  private generateRecommendedActions(analyses: RepositoryAnalysis[]): RecommendedAction[] {
+    const actions: RecommendedAction[] = [];
     
     analyses.forEach(analysis => {
       if (analysis.confidence < 0.5) {

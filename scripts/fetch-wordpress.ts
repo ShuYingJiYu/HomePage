@@ -17,11 +17,11 @@ const __dirname = dirname(__filename);
 
 interface FetchResult {
   success: boolean;
-  posts?: any[];
-  authors?: any[];
-  categories?: any[];
-  tags?: any[];
-  stats?: any;
+  posts?: unknown[];
+  authors?: unknown[];
+  categories?: unknown[];
+  tags?: unknown[];
+  stats?: unknown;
   error?: string;
   warnings?: string[];
   timestamp: string;

@@ -6,7 +6,7 @@
  */
 
 import { readdir, readFile, writeFile, stat } from 'fs/promises'
-import { join, relative, resolve } from 'path'
+import { join } from 'path'
 
 interface PathMapping {
   pattern: RegExp

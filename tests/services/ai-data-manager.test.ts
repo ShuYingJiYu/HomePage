@@ -39,7 +39,7 @@ describe('AIDataManager', () => {
     readme: 'Test README content',
     homepage: 'https://test.com',
     createdAt: new Date('2023-01-01'),
-    updatedAt: new Date('2024-01-01'),
+    lastUpdated: new Date('2024-01-01'),
     pushedAt: new Date('2024-01-01'),
     size: 1024,
     openIssues: 5,
@@ -65,7 +65,7 @@ describe('AIDataManager', () => {
   const mockAnalysis: RepositoryAnalysis = {
     repositoryId: 'test-repo',
     score: 85,
-    category: 'web-app' as any,
+    category: 'web-app' as unknown,
     techStack: ['TypeScript', 'React'],
     highlights: {
       zh: ['现代化技术栈', '优秀的代码质量'],
@@ -109,7 +109,7 @@ describe('AIDataManager', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('analyzeRepositories', () => {
@@ -162,7 +162,7 @@ describe('AIDataManager', () => {
       // Update repository
       const updatedRepo = {
         ...mockRepository,
-        updatedAt: new Date()
+        lastUpdated: new Date()
       };
       
       // Second analysis with updated repo
@@ -201,7 +201,7 @@ describe('AIDataManager', () => {
       const report = manager.generateReviewReport(analyses);
 
       const manualReviewActions = report.recommendedActions.filter(
-        (action: any) => action.type === 'review_manually'
+        (action: unknown) => action.type === 'review_manually'
       );
 
       expect(manualReviewActions).toHaveLength(1);
@@ -329,7 +329,7 @@ describe('AIDataManager', () => {
       await manager.analyzeRepositories([mockRepository]);
 
       // Manually set old timestamp to simulate expired cache
-      const cacheTimestamps = (manager as any).cacheTimestamps;
+      const cacheTimestamps = (manager as unknown).cacheTimestamps;
       const cacheKey = Array.from(cacheTimestamps.keys())[0];
       cacheTimestamps.set(cacheKey, Date.now() - 25 * 60 * 60 * 1000); // 25 hours ago
 
@@ -337,7 +337,7 @@ describe('AIDataManager', () => {
       manager.clearExpiredCache();
 
       // Verify cache is cleared
-      const cache = (manager as any).cache;
+      const cache = (manager as unknown).cache;
       expect(cache.size).toBe(0);
     });
 
@@ -371,7 +371,7 @@ describe('AIDataManager', () => {
       };
 
       const saveSpy = vi.spyOn(manager, 'saveReviewHistory');
-      const getSpy = vi.spyOn(manager, 'getReviewHistory').mockReturnValue([reviewRecord]);
+      vi.spyOn(manager, 'getReviewHistory').mockReturnValue([reviewRecord]);
 
       manager.saveReviewHistory(reviewRecord);
       const history = manager.getReviewHistory();

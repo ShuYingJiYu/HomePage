@@ -6,18 +6,12 @@ import { resolve } from 'path'
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      '@': resolve(__dirname, './src'),
-      '@/components': resolve(__dirname, './src/components'),
-      '@/pages': resolve(__dirname, './src/pages'),
-      '@/hooks': resolve(__dirname, './src/hooks'),
-      '@/utils': resolve(__dirname, './src/utils'),
-      '@/types': resolve(__dirname, './src/types'),
-      '@/services': resolve(__dirname, './src/services'),
-      '@/data': resolve(__dirname, './data'),
-      '@/config': resolve(__dirname, './config'),
-      '@/scripts': resolve(__dirname, './scripts'),
-    },
+    alias: [
+      { find: '@/config', replacement: resolve(__dirname, './config') },
+      { find: '@/scripts', replacement: resolve(__dirname, './scripts') },
+      { find: '@/data', replacement: resolve(__dirname, './data') },
+      { find: '@', replacement: resolve(__dirname, './src') },
+    ],
   },
   build: {
     outDir: 'dist',

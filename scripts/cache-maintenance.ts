@@ -21,7 +21,7 @@ interface MaintenanceResult {
   operations: string[];
   errors: string[];
   warnings: string[];
-  metrics: any;
+  metrics: unknown;
   timestamp: string;
 }
 
@@ -243,7 +243,7 @@ async function showCacheStatus(): Promise<void> {
     );
     
     try {
-      const health = await Promise.race([healthPromise, timeoutPromise]) as any;
+      const health = await Promise.race([healthPromise, timeoutPromise]) as unknown;
       console.log(`   Status: ${health.status}`);
       console.log(`   Issues: ${health.issues.length}`);
       console.log(`   Recommendations: ${health.recommendations.length}`);
@@ -251,7 +251,7 @@ async function showCacheStatus(): Promise<void> {
       
       if (health.issues.length > 0) {
         console.log('\n⚠️  Issues:');
-        health.issues.forEach((issue: any) => {
+        health.issues.forEach((issue: unknown) => {
           console.log(`   - [${issue.severity.toUpperCase()}] ${issue.type}: ${issue.description}`);
         });
       }

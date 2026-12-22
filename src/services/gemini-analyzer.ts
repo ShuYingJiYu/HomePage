@@ -258,7 +258,7 @@ export class GeminiAnalyzer implements AIAnalyzer, ContentGenerator {
     const maxLength = 2000; // Approximate character limit
     if (readme.length <= maxLength) return readme;
     
-    return readme.substring(0, maxLength) + '...[truncated]';
+    return `${readme.substring(0, maxLength)}...[truncated]`;
   }
 
   /**
@@ -496,10 +496,7 @@ export class GeminiAnalyzer implements AIAnalyzer, ContentGenerator {
     }
     
     // Sort by score (highest first)
-    return filteredRepos.sort((a, b) => {
-      // We would need to store scores, for now just return as-is
-      return 0;
-    });
+    return filteredRepos;
   }
 
   // ContentGenerator interface methods

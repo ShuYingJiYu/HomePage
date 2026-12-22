@@ -133,7 +133,7 @@ describe('Enhanced GitHub Fetcher', () => {
       try {
         await fetcher.fetchUserProfile('nonexistent-user');
         expect.fail('Should have thrown an error');
-      } catch (error: any) {
+      } catch (error: unknown) {
         expect(error.status).toBe(404);
         expect(error.message).toContain('Resource not found');
       }

@@ -9,9 +9,7 @@ import 'dotenv/config';
 import { CacheManager } from '@/services/cache-manager.js';
 import { 
   CachedDataFetcher, 
-  GitHubDataCache, 
-  WordPressDataCache,
-  CacheMonitor 
+  GitHubDataCache 
 } from '@/utils/cache-integration.js';
 
 async function demonstrateCacheSystem(): Promise<void> {
@@ -65,7 +63,7 @@ async function demonstrateCacheSystem(): Promise<void> {
   
   console.log('🔄 Data merged successfully');
   console.log(`📊 Original items: ${testData.data.length}`);
-  console.log(`📊 Merged items: ${(mergedData as any).data.length}`);
+  console.log(`📊 Merged items: ${(mergedData as unknown).data.length}`);
   
   // 4. Cache Integration Utilities
   console.log('\n4️⃣  Cache Integration Utilities');

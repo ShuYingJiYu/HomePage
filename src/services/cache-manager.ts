@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, unlinkSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { createHash } from 'crypto';
-import { gzipSync, gunzipSync } from 'zlib';
+import { gunzipSync } from 'zlib';
 import type {
   CacheEntry,
   CacheMetadata,
@@ -341,7 +341,7 @@ export class CacheManager {
       
       case 'custom':
         if (strategy.customMerger) {
-          return strategy.customMerger(existingData, newData);
+          return strategy.customMerger(existingData, newData) as T;
         }
         return newData;
       
@@ -636,7 +636,7 @@ export class CacheManager {
     return [...new Set(changes)]; // Remove duplicates
   }
 
-  private determineMergeStrategy(key: string, changedFields: string[]): DataMergeStrategy {
+  private determineMergeStrategy(key: string, _changedFields: string[]): DataMergeStrategy {
     // Default strategies based on data type
     if (key.startsWith('github-')) {
       return { type: 'merge', conflictResolution: 'latest' };
@@ -957,7 +957,7 @@ export class CacheManager {
         // Restore data sources if available
         if (metadata.dataSources) {
           Object.entries(metadata.dataSources).forEach(([key, source]) => {
-            this.dataSources.set(key, source as any);
+            this.dataSources.set(key, source as unknown as DataSource);
           });
         }
       }

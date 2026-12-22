@@ -57,7 +57,7 @@ interface CacheEntry<T> {
  */
 export class WordPressDataManager {
   private fetcher: WordPressFetcher
-  private cache: Map<string, CacheEntry<any>> = new Map()
+  private cache: Map<string, CacheEntry<unknown>> = new Map()
   private readonly cacheExpiry = {
     posts: 1 * 60 * 60 * 1000, // 1 hour
     authors: 24 * 60 * 60 * 1000, // 24 hours

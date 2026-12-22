@@ -34,7 +34,7 @@ export class WordPressApiError extends Error {
   constructor(
     message: string,
     public status: number,
-    public response?: any
+    public response?: unknown
   ) {
     super(message)
     this.name = 'WordPressApiError'
@@ -257,7 +257,7 @@ export class WordPressFetcher {
 
     // Remove unwanted HTML tags
     contentTransformation.stripTags.forEach(tag => {
-      const regex = new RegExp(`<${tag}[^>]*>.*?<\/${tag}>`, 'gis')
+      const regex = new RegExp(`<${tag}[^>]*>.*?</${tag}>`, 'gis')
       processed = processed.replace(regex, '')
     })
 
@@ -269,7 +269,7 @@ export class WordPressFetcher {
 
     // Truncate excerpt if needed
     if (isExcerpt && processed.length > contentFilters.maxExcerptLength) {
-      processed = processed.substring(0, contentFilters.maxExcerptLength) + '...'
+      processed = `${processed.substring(0, contentFilters.maxExcerptLength)}...`
     }
 
     return processed

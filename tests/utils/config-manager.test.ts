@@ -111,7 +111,7 @@ describe('ConfigManager', () => {
 
   beforeEach(() => {
     // Reset the singleton instance before each test
-    (ConfigManager as any).instance = undefined;
+    (ConfigManager as unknown).instance = undefined;
     configManager = ConfigManager.getInstance();
   });
 
@@ -303,7 +303,7 @@ describe('ConfigManager', () => {
       await configManager.initialize();
       
       await expect(
-        configManager.getApiConfig('unknown-service' as any)
+        configManager.getApiConfig('unknown-service' as unknown)
       ).rejects.toThrow('Unknown service: unknown-service');
     });
   });
@@ -382,7 +382,7 @@ describe('ConfigManager', () => {
       await configManager.initialize();
       
       // Mock the reload to return updated config
-      const mockLoader = (configManager as any).loader;
+      const mockLoader = (configManager as unknown).loader;
       mockLoader.reloadConfig.mockResolvedValue({
         ...await configManager.getConfig(),
         site: {
@@ -427,11 +427,11 @@ describe('ConfigManager', () => {
   describe('Error Handling', () => {
     it('should handle configuration loading errors gracefully', async () => {
       // Mock loader to throw error
-      const mockLoader = (configManager as any).loader;
+      const mockLoader = (configManager as unknown).loader;
       mockLoader.loadConfig.mockRejectedValueOnce(new Error('Loading failed'));
       
       // Mock error handler to return recovery success
-      const mockErrorHandler = (configManager as any).errorHandler;
+      const mockErrorHandler = (configManager as unknown).errorHandler;
       mockErrorHandler.handleError.mockResolvedValueOnce(true);
       
       // Should not throw due to error recovery
@@ -440,11 +440,11 @@ describe('ConfigManager', () => {
 
     it('should throw error when configuration is not available', async () => {
       // Create a fresh instance that hasn't been initialized
-      (ConfigManager as any).instance = undefined;
+      (ConfigManager as unknown).instance = undefined;
       const freshManager = ConfigManager.getInstance();
       
       // Mock the loader to return null config
-      const mockLoader = (freshManager as any).loader;
+      const mockLoader = (freshManager as unknown).loader;
       mockLoader.loadConfig.mockResolvedValueOnce(null);
       
       await expect(freshManager.getConfig()).rejects.toThrow('Configuration not available');
